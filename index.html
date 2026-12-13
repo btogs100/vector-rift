@@ -150,7 +150,11 @@ body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 <div class="stats"><div><b id="s1">0</b>BEST SCORE</div><div><b id="s2">0</b>BEST WAVE</div><div><b id="s3">0</b>KILLS</div></div></div></section>
 
 <section class="scr" id="log"><div class="pn" style="width:min(760px,100%);max-height:88vh;overflow:auto"><h2>WHAT'S NEW</h2>
-<div class="le"><h3>CINEMATIC SHADERS<span class="nw">LATEST</span></h3><ul>
+<div class="le"><h3>MOUSE FIX<span class="nw">LATEST</span></h3><ul>
+<li><b>Tiny mouse movements now turn the camera.</b> The game used to read the mouse through an event that rounds every movement to whole pixels, so a very small nudge could round to nothing and the camera did not move at all. It now uses the browser's pointer events, which report fractional movement and arrive without waiting for the next frame. The camera still turns the instant the mouse moves.</li>
+<li>The FPS counter shows (SMOOTH) after RAW MOUSE once the browser has sent fractional movement, so you can see it is working.</li>
+</ul></div>
+<div class="le"><h3>CINEMATIC SHADERS</h3><ul>
 <li><b>New Cinematic shaders setting</b> (Settings, Video tab), off by default. It is meant for PCs with a real graphics card and is much slower than the normal picture, so leave it off on a laptop or Chromebook.</li>
 <li><b>HIGH:</b> ambient occlusion (soft contact shadows in corners and under objects), glow on bright lights, flames and lasers, film-style tone mapping and colour grading, a light vignette and edge smoothing.</li>
 <li><b>ULTRA:</b> everything in HIGH plus ray-marched reflections on floors and sun light shafts. These are screen-space effects that imitate ray tracing; the game does not do true ray tracing, which browsers cannot do yet.</li>
@@ -615,7 +619,7 @@ function fpsTick(t){fpsN++;if(t-fpsT<500)return;FPS=Math.round(fpsN*1000/(t-fpsT
  H.fpsb.style.display='block';fpsA.textContent=FPS+' FPS';fpsA.style.color=fpCol(FPS);
  let b='',c='';
  if(m===1&&MP.on){if(iAmHost()){b='  ·  HOST';c='#9fb4c8'}else if(MP.ping==null){b='  ·  …';c='#9fb4c8'}else if(t-(MP.pt||t)>4000){b='  ·  NO REPLY';c='#ff6b6b'}else{b='  ·  '+MP.ping+' ms'+(MP.pj>25?' ±'+Math.round(MP.pj):'');c=pgCol(MP.ping)}}
- {const mt=st==='play'?(document.pointerLockElement?(RAWON?'  ·  RAW MOUSE':'  ·  MOUSE'):'  ·  FREE CURSOR'):'';fpsB.textContent=b+mt;fpsB.style.color=c}}
+ {const mt=st==='play'?(document.pointerLockElement?((RAWON?'  ·  RAW MOUSE':'  ·  MOUSE')+(SUBPX?' (SMOOTH)':'')):'  ·  FREE CURSOR'):'';fpsB.textContent=b+mt;fpsB.style.color=c}}
 setInterval(()=>{if(MP.on&&H.ml&&!H.ml.hidden&&typeof roster==='function')roster()},1500);
 function snd(f,d=.1,t='square',v=.15,sl=0,at){if(!S.vol)return;try{ac();if(AC.state==='suspended')AC.resume();if((t==='square'||t==='triangle'||t==='sine')&&f>=380&&d<=.3){const q=v*S.vol*(at?2.2:1);noi(Math.max(.03,d*.7),q*1.4,f*1.2,2.5,0,at);thump(Math.max(120,f*.4),Math.max(60,f*.18),.06,q*.5,at);return}if(AMB.t!==AMB.c)setAmb();if(!vOk(at))return;if(AMB.g)AMB.g.gain.value=AMB.lv*S.vol;const n=AC.currentTime,vv=v*S.vol,lp=AC.createBiquadFilter(),g=AC.createGain(),r=AC.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*7+500),n);lp.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.5+200),n+d);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(vv,n+.004);g.gain.exponentialRampToValueAtTime(.001,n+d);
 for(const dt of t==='sine'||S.alo?[0]:[0,7]){const o=AC.createOscillator();o.type=t;o.detune.value=dt;o.frequency.setValueAtTime(f,n);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+sl),n+d);o.connect(lp);o.start(n);o.stop(n+d+.02)}
@@ -3762,7 +3766,12 @@ if((e.code==='Escape'||e.code==='KeyP')&&st==='play')pause();K[cd]=1});
 addEventListener('keyup',e=>{const cd=KMAP[e.code]||e.code;K[cd]=0;if(cd==='Tab')sheet(0)});addEventListener('blur',()=>{for(const k in K)K[k]=0;sheet(0);pause()});
 H.c.addEventListener('mousedown',e=>{if(e.button===2&&S.adm&&!P.kit.rope)M[2]=M[2]?0:1;else M[e.button]=1;if(e.button===1&&st==='play'){e.preventDefault();doPing()}if(st==='play'&&!document.pointerLockElement)lock()});addEventListener('mouseup',e=>{if(e.button===2&&S.adm&&!P.kit.rope)return;M[e.button]=0});
 addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('mousemove',e=>{if(st==='play'&&(document.pointerLockElement===H.c||(NOPL&&!document.pointerLockElement))){const s=.0022*S.sens*(1+((S.adsS||1)-1)*(P.ads||0))/(M[2]&&P.kit.zoom?P.kit.zoom:1);P.yaw-=e.movementX*s;P.pitch=cl(P.pitch-e.movementY*s,-1.5,1.5);if(document.pointerLockElement)EDX=EDY=0;else{const W=screen.width,H2=screen.height,x=e.screenX,y=e.screenY,nx=x>=W-3?1:x<=2?-1:0,ny=y>=H2-3?1:y<=2?-1:0;if(nx!==EDX||ny!==EDY){EDX=nx;EDY=ny;EDT=performance.now()}}}else{EDX=EDY=0}});
+let PTRT=0,RAWT=0,SUBPX=0;
+const mlook=e=>{if(st==='play'&&(document.pointerLockElement===H.c||(NOPL&&!document.pointerLockElement))){const mx=e.movementX||0,my=e.movementY||0,s=.0022*S.sens*(1+((S.adsS||1)-1)*(P.ads||0))/(M[2]&&P.kit.zoom?P.kit.zoom:1);P.yaw-=mx*s;P.pitch=cl(P.pitch-my*s,-1.5,1.5);if(document.pointerLockElement)EDX=EDY=0;else{const W=screen.width,H2=screen.height,x=e.screenX,y=e.screenY,nx=x>=W-3?1:x<=2?-1:0,ny=y>=H2-3?1:y<=2?-1:0;if(nx!==EDX||ny!==EDY){EDX=nx;EDY=ny;EDT=performance.now()}}}else{EDX=EDY=0}};
+// pointer events carry fractional movement in Chrome; mousemove rounds it to whole pixels, which swallows tiny mouse moves
+const ptrH=e=>{if(e.pointerType==='touch'||typeof e.movementX!=='number')return;if(!e.movementX&&!e.movementY)return;const n=performance.now();if(e.type==='pointermove'&&n-RAWT<250)return;if(e.type==='pointerrawupdate')RAWT=n;PTRT=n;if(e.movementX%1||e.movementY%1)SUBPX=1;mlook(e)};
+addEventListener('pointerrawupdate',ptrH,{capture:true,passive:true});addEventListener('pointermove',ptrH,{capture:true,passive:true});
+addEventListener('mousemove',e=>{if(performance.now()-PTRT<250)return;mlook(e)});
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){NOPL=0}else{RAWON=0;EDX=EDY=0;if(st==='play')pause()}});addEventListener('blur',()=>{EDX=EDY=0});document.addEventListener('mouseleave',()=>{EDX=EDY=0});
 document.addEventListener('pointerlockerror',()=>{H.hint.textContent='Mouse not captured here: use arrow keys to look, or open the page in its own tab.'});
 // ---- multiplayer (Artifact room capability; state synced through presence) ----
