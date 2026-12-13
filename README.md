@@ -7,7 +7,7 @@
 ## What's in it
 
 - **25 kits**, each with its own weapons, ability and ultimate (Arachnid web-swinger, Titan, Pyro, Stalker archer, Ronin and more).
-- **5 maps:** Neon Arena, Airport, Mesa, Orbital Ring and Sea Warfare.
+- **16 maps**, from the Yard and Canyon to Volcano, Airport, Sea Warfare and the new Mountain Pass (a snowy XL valley with dense pine forest and three-level cave fortresses).
 - **Solo:** a story campaign (The Cascade) and wave Survival.
 - **Multiplayer modes:** Battle Royale, 1v1 Duel, Elimination, Gun Game, Infection, Kit Roulette, Last Man Standing, Prop Hunt, Co-op Story and Co-op Waves.
 - **Online multiplayer** with no server of its own: players connect to each other peer-to-peer. One person creates a room from the main menu and the others join it.
