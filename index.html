@@ -150,7 +150,13 @@ body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 <div class="stats"><div><b id="s1">0</b>BEST SCORE</div><div><b id="s2">0</b>BEST WAVE</div><div><b id="s3">0</b>KILLS</div></div></div></section>
 
 <section class="scr" id="log"><div class="pn" style="width:min(760px,100%);max-height:88vh;overflow:auto"><h2>WHAT'S NEW</h2>
-<div class="le"><h3>MOUSE &amp; CAMERA<span class="nw">LATEST</span></h3><ul>
+<div class="le"><h3>CINEMATIC SHADERS<span class="nw">LATEST</span></h3><ul>
+<li><b>New Cinematic shaders setting</b> (Settings, Video tab), off by default. It is meant for PCs with a real graphics card and is much slower than the normal picture, so leave it off on a laptop or Chromebook.</li>
+<li><b>HIGH:</b> ambient occlusion (soft contact shadows in corners and under objects), glow on bright lights, flames and lasers, film-style tone mapping and colour grading, a light vignette and edge smoothing.</li>
+<li><b>ULTRA:</b> everything in HIGH plus ray-marched reflections on floors and sun light shafts. These are screen-space effects that imitate ray tracing; the game does not do true ray tracing, which browsers cannot do yet.</li>
+<li>Reflections can only show what is on screen, and they need WebGL 2. If the effects cannot start on your machine, the game quietly goes back to the normal picture.</li>
+</ul></div>
+<div class="le"><h3>MOUSE &amp; CAMERA</h3><ul>
 <li><b>Raw mouse input.</b> The game now asks the browser for the mouse without system acceleration (new Gameplay setting, on by default). Acceleration makes slow movements feel dead and fast ones feel too strong.</li>
 <li><b>Lower input lag.</b> New Low-latency display setting (on by default, Video tab) lets the browser show frames sooner. Your weapon also follows the camera faster when you turn, so it no longer trails behind. Turn the setting off and reload if you see tearing.</li>
 <li><b>Free-cursor mode no longer has dead edges.</b> When the browser will not capture the mouse (for example when the game is embedded in another page), the camera now keeps turning while your cursor is pushed against the edge of the screen, and the FPS counter shows FREE CURSOR so you can tell. Opening the game in its own tab gets you full mouse capture.</li>
@@ -465,7 +471,7 @@ body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rn=()=>Math.random()-.5,V=(x,y,z)=>new THREE.Vector3(x,y,z),css=c=>'#'+c.toString(16).padStart(6,'0');
 const store={get(k,d){try{const v=localStorage.getItem('vr_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('vr_'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({sens:1,fov:90,vol:.5,scale:.6,diff:1,fog:1,parts:1,bob:1,map:-1,adsS:1,adm:0,chm:0,xhs:0,xhc:0,xhz:1,dn:1,hs:0,ks:0,fps:0,pc:1,kb:{},gd:1,fxd:170,sd:1,mus:.6,pb:1,det:0,tod:0,wx:0,vd:0,lite:0,alo:0,skin:0,fcap:0,nlo:0,potg:1,tp:0,rawm:1,lld:1},store.get('s',{}));
+const S=Object.assign({sens:1,fov:90,vol:.5,scale:.6,diff:1,fog:1,parts:1,bob:1,map:-1,adsS:1,adm:0,chm:0,xhs:0,xhc:0,xhz:1,dn:1,hs:0,ks:0,fps:0,pc:1,kb:{},gd:1,fxd:170,sd:1,mus:.6,pb:1,det:0,tod:0,wx:0,vd:0,lite:0,alo:0,skin:0,fcap:0,nlo:0,potg:1,tp:0,rawm:1,lld:1,fx:0},store.get('s',{}));
 const prof=Object.assign({best:0,wave:0,kills:0,kit:0,fav:[]},store.get('p',{}));if(!Array.isArray(prof.fav))prof.fav=[];if(!Array.isArray(prof.perks))prof.perks=[];
 const H={};$$('[id]').forEach(e=>H[e.id]=e);
 const KITS=[
@@ -3118,8 +3124,136 @@ function orbit(t){const a=t/7000,ox=Math.cos(a)*36,oz=Math.sin(a)*36;cam.positio
 function flPool(){const o=cam.position,c=[];for(const r of RM)if(r.al&&r.p&&!vlHideR(r)){const dx=r.p.x-o.x,dz=r.p.z-o.z;c.push([dx*dx+dz*dz,r])}c.sort((a,b)=>a[0]-b[0]);for(let i=0;i<3;i++){const l=FLP[i],e=c[i];if(!e){l.intensity=0;continue}const r=e[1],yw=r.yw||0,pt=r.pt||0,cy=Math.cos(pt),sy=Math.sin(yw),cs=Math.cos(yw),px=r.p.x+.42*cs-.3*sy,py=r.p.y+1.15,pz=r.p.z-.42*sy-.3*cs;l.position.set(px,py,pz);l.target.position.set(px-sy*cy*12,py+Math.sin(pt)*12,pz-cs*cy*12);l.intensity=9}}
 const DR={e:0,t:0,r:0,q:0};
 function dynRes(dt){if(S.dyn===0||st!=='play')return;DR.e=DR.e?DR.e*.94+dt*.06:dt;DR.t+=dt;if(DR.t<2)return;DR.t=0;const cur=DR.r||S.scale;let n=cur;if(DR.e>.027&&cur>.4)n=Math.max(.4,cur-.1);else if(DR.e<.0185&&cur<S.scale)n=Math.min(S.scale,cur+.05);if(PB()){const q=DR.q|0;if(DR.e>.027&&cur<=.41&&q<2)DR.q=q+1;else if(DR.e<.0185&&q>0&&cur>=S.scale-.01)DR.q=q-1}if(Math.abs(n-cur)>.01){DR.r=n;R.setPixelRatio(n);R.setSize(innerWidth,innerHeight)}}
+// ---- cinematic shaders: screen-space post pipeline (AO, reflections, god rays, bloom, ACES, FXAA). Off by default. ----
+const FX={bad:0,w:0,h:0,mats:{},sunV:new THREE.Vector3(),up:new THREE.Vector3(),sz:new THREE.Vector2(),t:0};
+const FXV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const FXC='varying vec2 vUv;float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}';
+const FXA=FXC+`
+uniform sampler2D tC,tD;uniform vec2 uPx,uSunUV;uniform float uN,uF,uSunOn,uRad,uAO,uRay,uRef;uniform mat4 uP,uPI;uniform vec3 uUp,uSky;
+float lz(vec2 uv){float z=texture2D(tD,uv).x*2.-1.;return 2.*uN*uF/(uF+uN-z*(uF-uN));}
+vec3 vp(vec2 uv){vec4 c=uPI*vec4(uv*2.-1.,texture2D(tD,uv).x*2.-1.,1.);return c.xyz/c.w;}
+void main(){
+ vec3 col=texture2D(tC,vUv).rgb;float dep=lz(vUv);
+ vec3 P=vp(vUv);
+ #ifdef RAYS
+ float ray=0.;
+ if(uSunOn>.5){vec2 d=(uSunUV-vUv)/float(RS)*.92;vec2 u=vUv+d*ign(gl_FragCoord.xy);float w=1.;
+  for(int i=0;i<RS;i++){u+=d;vec2 cu=clamp(u,0.,1.);float sk=step(uF*.8,lz(cu));vec3 c=texture2D(tC,cu).rgb;float l=max(c.r,max(c.g,c.b));ray+=sk*smoothstep(.62,1.,l)*w;w*=.955;}
+  ray=ray/float(RS)*uRay/(1.+length(uSunUV-vUv)*1.6);}
+ col+=ray*vec3(1.,.82,.55);
+ #endif
+ if(dep>1.15&&dep<uF*.8){
+  vec3 pl=vp(vUv-vec2(uPx.x,0.)),pr=vp(vUv+vec2(uPx.x,0.)),pu=vp(vUv+vec2(0.,uPx.y)),pd=vp(vUv-vec2(0.,uPx.y));
+  vec3 dx=abs(pl.z-P.z)<abs(pr.z-P.z)?P-pl:pr-P;vec3 dy=abs(pd.z-P.z)<abs(pu.z-P.z)?P-pd:pu-P;
+  vec3 N=normalize(cross(dx,dy));if(dot(N,-P)<0.)N=-N;
+  vec3 T=normalize(abs(N.y)<.99?cross(N,vec3(0.,1.,0.)):cross(N,vec3(1.,0.,0.)));vec3 B=cross(N,T);
+  float ang=ign(gl_FragCoord.xy)*6.2831,occ=0.;
+  for(int i=0;i<AOS;i++){float fi=float(i),a=ang+fi*2.39996,r=sqrt((fi+.5)/float(AOS));
+   vec3 dir=T*cos(a)*r+B*sin(a)*r+N*sqrt(max(0.,1.-r*r));
+   vec3 S=P+dir*uRad*mix(.12,1.,(fi+1.)/float(AOS));
+   vec4 cs=uP*vec4(S,1.);vec2 su=cs.xy/cs.w*.5+.5;
+   if(su.x<0.||su.x>1.||su.y<0.||su.y>1.)continue;
+   float sd=lz(su),df=-S.z-sd;
+   occ+=step(.03,df)*smoothstep(0.,1.,uRad/max(.001,abs(-P.z-sd)));}
+  occ=occ/float(AOS);col*=1.-clamp(occ*uAO,0.,.85);
+  #ifdef SSR
+  float up=dot(N,uUp);
+  if(up>.8){vec3 V=normalize(P);vec3 Rr=reflect(V,N);
+   float fr=.03+.97*pow(1.-max(dot(N,-V),0.),5.);
+   if(Rr.z<-.02&&fr>.012){
+    float t=.12,dt=.3;vec2 hit=vec2(-1.);float fade=0.;
+    for(int i=0;i<SRS;i++){vec3 Q=P+Rr*t;vec4 cs=uP*vec4(Q,1.);vec2 su=cs.xy/cs.w*.5+.5;
+     if(su.x<0.||su.x>1.||su.y<0.||su.y>1.||cs.w<=0.)break;
+     float sd=lz(su),df=-Q.z-sd;
+     if(df>0.&&df<.5+t*.35){float lo=t-dt,hi=t;for(int k=0;k<5;k++){float m=(lo+hi)*.5;vec3 Qm=P+Rr*m;vec4 cm=uP*vec4(Qm,1.);vec2 um=cm.xy/cm.w*.5+.5;if(-Qm.z>lz(um))hi=m;else lo=m;}
+      vec3 Qh=P+Rr*hi;vec4 ch=uP*vec4(Qh,1.);hit=ch.xy/ch.w*.5+.5;
+      vec2 e=min(hit,1.-hit);fade=smoothstep(0.,.12,min(e.x,e.y))*(1.-float(i)/float(SRS));break;}
+     t+=dt;dt*=1.16;}
+    vec3 rc=uSky;if(hit.x>=0.)rc=mix(uSky,texture2D(tC,hit).rgb,fade);
+    col=mix(col,rc,clamp(fr*uRef,0.,.5));}}
+  #endif
+ }
+ gl_FragColor=vec4(col,1.);}`;
+const FXB=`varying vec2 vUv;uniform sampler2D tS;uniform vec2 uPx;
+void main(){vec3 c=(texture2D(tS,vUv+uPx*vec2(-.5,-.5)).rgb+texture2D(tS,vUv+uPx*vec2(.5,-.5)).rgb+texture2D(tS,vUv+uPx*vec2(-.5,.5)).rgb+texture2D(tS,vUv+uPx*vec2(.5,.5)).rgb)*.25;
+ float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.9,1.15,l),1.);}`;
+const FXG=`varying vec2 vUv;uniform sampler2D tS;uniform vec2 uDir;
+void main(){vec3 c=texture2D(tS,vUv).rgb*.227027;
+ c+=(texture2D(tS,vUv+uDir*1.3846).rgb+texture2D(tS,vUv-uDir*1.3846).rgb)*.3162162;
+ c+=(texture2D(tS,vUv+uDir*3.2308).rgb+texture2D(tS,vUv-uDir*3.2308).rgb)*.0702703;
+ gl_FragColor=vec4(c,1.);}`;
+const FXF=FXC+`
+uniform sampler2D tC,tB1,tB2;uniform vec2 uPx;uniform float uT,uBl,uExp,uVig;
+vec3 tx(vec2 u){return texture2D(tC,u).rgb;}
+float lm(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){
+ vec3 nw=tx(vUv+vec2(-1.,-1.)*uPx),ne=tx(vUv+vec2(1.,-1.)*uPx),sw=tx(vUv+vec2(-1.,1.)*uPx),se=tx(vUv+vec2(1.,1.)*uPx),m=tx(vUv);
+ float lnw=lm(nw),lne=lm(ne),lsw=lm(sw),lse=lm(se),lmm=lm(m);
+ float lmn=min(lmm,min(min(lnw,lne),min(lsw,lse))),lmx=max(lmm,max(max(lnw,lne),max(lsw,lse)));
+ vec3 c=m;if(lmx-lmn>max(.05,lmx*.2)){
+ vec2 dir=vec2(-((lnw+lne)-(lsw+lse)),(lnw+lsw)-(lne+lse));
+ float dr=max((lnw+lne+lsw+lse)*.03125,.0078125),rc=1./(min(abs(dir.x),abs(dir.y))+dr);
+ dir=clamp(dir*rc,-8.,8.)*uPx;
+ vec3 a=.5*(tx(vUv+dir*(1./3.-.5))+tx(vUv+dir*(2./3.-.5)));
+ vec3 b=a*.5+.25*(tx(vUv+dir*-.5)+tx(vUv+dir*.5));
+ float lb=lm(b);c=(lb<lmn||lb>lmx)?a:b;}
+ c+=(texture2D(tB1,vUv).rgb*.5+texture2D(tB2,vUv).rgb*.8)*uBl;
+ vec3 l=pow(max(c,0.),vec3(2.2))*uExp;l=(l*(2.51*l+.03))/(l*(2.43*l+.59)+.14);c=pow(clamp(l,0.,1.),vec3(1./2.2));
+ c=mix(vec3(lm(c)),c,1.1);
+ c=mix(c,c*c*(3.-2.*c),.18);
+ vec2 q=vUv-.5;c*=1.-uVig*dot(q,q)*1.7;
+ c+=(ign(gl_FragCoord.xy+uT)-.5)/255.;
+ gl_FragColor=vec4(c,1.);}`;
+function fxMat(f,u,d){return new THREE.ShaderMaterial({vertexShader:FXV,fragmentShader:f,uniforms:u,defines:d||{},depthTest:false,depthWrite:false})}
+function fxSetup(w,h){
+ for(const k of['rs','bh','bh2','bq','bq2','ra'])if(FX[k]){FX[k].dispose();if(FX[k].depthTexture)FX[k].depthTexture.dispose();FX[k]=null}
+ const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:false,stencilBuffer:false};
+ const dt=new THREE.DepthTexture(w,h);dt.type=THREE.UnsignedIntType;dt.format=THREE.DepthFormat;dt.minFilter=dt.magFilter=THREE.NearestFilter;
+ FX.rs=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RGBAFormat,depthBuffer:true,stencilBuffer:false});FX.rs.depthTexture=dt;
+ FX.ra=new THREE.WebGLRenderTarget(w,h,o);
+ const hw=Math.max(2,w>>1),hh=Math.max(2,h>>1),qw=Math.max(2,w>>2),qh=Math.max(2,h>>2);
+ FX.bh=new THREE.WebGLRenderTarget(hw,hh,o);FX.bh2=new THREE.WebGLRenderTarget(hw,hh,o);FX.bq=new THREE.WebGLRenderTarget(qw,qh,o);FX.bq2=new THREE.WebGLRenderTarget(qw,qh,o);
+ FX.w=w;FX.h=h;
+ if(!FX.q){FX.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);FX.q.frustumCulled=false;FX.qs=new THREE.Scene();FX.qs.add(FX.q);FX.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
+}
+function fxPass(m,t){FX.q.material=m;R.setRenderTarget(t);R.render(FX.qs,FX.qc)}
+function fxGet(l){
+ if(FX.mats[l])return FX.mats[l];
+ const d=l>=2?{AOS:14,SSR:1,SRS:26,RAYS:1,RS:28}:{AOS:8};
+ const M={a:fxMat(FXA,{tC:{value:null},tD:{value:null},uPx:{value:new THREE.Vector2()},uSunUV:{value:new THREE.Vector2(.5,.5)},uN:{value:.1},uF:{value:500},uSunOn:{value:0},uRad:{value:1.1},uAO:{value:l>=2?1.05:.95},uRay:{value:.55},uRef:{value:.85},uP:{value:new THREE.Matrix4()},uPI:{value:new THREE.Matrix4()},uUp:{value:new THREE.Vector3()},uSky:{value:new THREE.Color()}},d),
+  b:fxMat(FXB,{tS:{value:null},uPx:{value:new THREE.Vector2()}}),
+  g:fxMat(FXG,{tS:{value:null},uDir:{value:new THREE.Vector2()}}),
+  f:fxMat(FXF,{tC:{value:null},tB1:{value:null},tB2:{value:null},uPx:{value:new THREE.Vector2()},uT:{value:0},uBl:{value:l>=2?.5:.4},uExp:{value:.86},uVig:{value:.55}})};
+ return FX.mats[l]=M;
+}
+function fxRender(){
+ const l=S.fx|0;
+ if(!l||FX.bad||!R.capabilities.isWebGL2){R.render(sc,cam);return}
+ try{
+  R.getDrawingBufferSize(FX.sz);const w=Math.max(8,FX.sz.x|0),h=Math.max(8,FX.sz.y|0);
+  if(w!==FX.w||h!==FX.h||!FX.rs)fxSetup(w,h);
+  const M=fxGet(l),A=M.a.uniforms,B=M.b.uniforms,G=M.g.uniforms,F=M.f.uniforms;
+  R.setRenderTarget(FX.rs);R.render(sc,cam);
+  FX.t=(FX.t+1)%997;
+  A.tC.value=FX.rs.texture;A.tD.value=FX.rs.depthTexture;A.uPx.value.set(1/w,1/h);A.uN.value=cam.near;A.uF.value=cam.far;
+  A.uP.value.copy(cam.projectionMatrix);A.uPI.value.copy(cam.projectionMatrixInverse);
+  FX.up.set(0,1,0).transformDirection(cam.matrixWorldInverse);A.uUp.value.copy(FX.up);
+  if(sc.fog)A.uSky.value.copy(sc.fog.color);else A.uSky.value.set(.5,.6,.8);
+  let so=0;if(l>=2&&typeof sun!=='undefined'&&sun.visible){FX.sunV.copy(cam.position).addScaledVector(SUNV,430).project(cam);if(FX.sunV.z<1&&FX.sunV.z>-1&&Math.abs(FX.sunV.x)<1.6&&Math.abs(FX.sunV.y)<1.6){so=1;A.uSunUV.value.set(FX.sunV.x*.5+.5,FX.sunV.y*.5+.5)}}
+  A.uSunOn.value=so;
+  fxPass(M.a,FX.ra);
+  B.tS.value=FX.ra.texture;B.uPx.value.set(1/w,1/h);fxPass(M.b,FX.bh);
+  const hw=FX.bh.width,hh=FX.bh.height,qw=FX.bq.width,qh=FX.bq.height;
+  G.tS.value=FX.bh.texture;G.uDir.value.set(1.5/hw,0);fxPass(M.g,FX.bh2);
+  G.tS.value=FX.bh2.texture;G.uDir.value.set(0,1.5/hh);fxPass(M.g,FX.bh);
+  G.tS.value=FX.bh.texture;G.uDir.value.set(2/qw,0);fxPass(M.g,FX.bq);
+  G.tS.value=FX.bq.texture;G.uDir.value.set(0,2/qh);fxPass(M.g,FX.bq2);
+  F.tC.value=FX.ra.texture;F.tB1.value=FX.bh.texture;F.tB2.value=FX.bq2.texture;F.uPx.value.set(1/w,1/h);F.uT.value=FX.t;
+  fxPass(M.f,null);
+ }catch(e){FX.bad=1;try{R.setRenderTarget(null);R.render(sc,cam)}catch(e2){}if(window.console)console.warn('shaders disabled',e)}
+}
 let MF=false;
-let last=0,FCT=0;function loop(t){requestAnimationFrame(loop);if(BENCH)return;if(S.fcap){const iv=1000/S.fcap;if(t<FCT-2)return;FCT=Math.max(FCT+iv,t-iv*.5)}const dt=Math.min(S.fcap?.045:.033,(t-last)/1000||.016);last=t;fpsTick(t);wxStep(dt);if(st==='play'||(st==='pause'&&MP.live)){step(dt);updDY(dt);updGr(dt);updBl(dt);updAx(dt);updSmk(dt);nukeUpd(dt);updTrap(dt);updBeam(dt);updDisc(dt);updDome(dt);updC4(dt);updAW(dt);updArty(dt);updRTR(dt);updVP(dt);updPuf(dt);slamStep(dt);deathCam(dt);specCam(dt);backStep(dt);updShells(dt);xlStep(dt);seaStep(dt);tpStep(dt);nkStep(dt);hud2();updListener();if(MP.on&&MP.live&&MP.mode==='ctf'){ctfStep();ctfDraw()}if(MP.on&&MP.live&&MP.mode==='elim')elimStep(dt);if(MP.on&&MP.live&&MP.mode==='lms')lmsStep(dt);if(MP.on&&MP.live&&MDX())mdStep(dt)}else if(st==='replay'){potgStep(dt)}else{orbit(t);if(MF=!MF)return}dynRes(dt);if(NIGHT&&MP.on)flPool();if(sun.visible)sun.position.copy(cam.position).addScaledVector(SUNV,430);chStep();R.render(sc,cam)}
+let last=0,FCT=0;function loop(t){requestAnimationFrame(loop);if(BENCH)return;if(S.fcap){const iv=1000/S.fcap;if(t<FCT-2)return;FCT=Math.max(FCT+iv,t-iv*.5)}const dt=Math.min(S.fcap?.045:.033,(t-last)/1000||.016);last=t;fpsTick(t);wxStep(dt);if(st==='play'||(st==='pause'&&MP.live)){step(dt);updDY(dt);updGr(dt);updBl(dt);updAx(dt);updSmk(dt);nukeUpd(dt);updTrap(dt);updBeam(dt);updDisc(dt);updDome(dt);updC4(dt);updAW(dt);updArty(dt);updRTR(dt);updVP(dt);updPuf(dt);slamStep(dt);deathCam(dt);specCam(dt);backStep(dt);updShells(dt);xlStep(dt);seaStep(dt);tpStep(dt);nkStep(dt);hud2();updListener();if(MP.on&&MP.live&&MP.mode==='ctf'){ctfStep();ctfDraw()}if(MP.on&&MP.live&&MP.mode==='elim')elimStep(dt);if(MP.on&&MP.live&&MP.mode==='lms')lmsStep(dt);if(MP.on&&MP.live&&MDX())mdStep(dt)}else if(st==='replay'){potgStep(dt)}else{orbit(t);if(MF=!MF)return}dynRes(dt);if(NIGHT&&MP.on)flPool();if(sun.visible)sun.position.copy(cam.position).addScaledVector(SUNV,430);chStep();fxRender()}
 
 // ===================== STORY MODE: THE CASCADE =====================
 const SD=[{n:'RECRUIT',hp:.6,dmg:.5,q:.7,lv:99,t:'Soft landing: the swarm is thin and hits for half. Unlimited stage restarts.'},
@@ -3512,7 +3646,7 @@ const SL=[['g','sens','Mouse sensitivity',.2,3,.05],['g','adsS','ADS sensitivity
 const sets={g:H.tg,v:H.tv,h:H.th};
 SL.forEach(([t,k,n,a,b,s])=>{const d=document.createElement('div');d.className='set';d.innerHTML=`<span>${n}</span><input type="range" min="${a}" max="${b}" step="${s}"><b class="t" style="font-size:12px"></b>`;const i=d.children[1],o=d.children[2];i.value=S[k];o.textContent=S[k];i.oninput=()=>{S[k]=+i.value;o.textContent=S[k];store.set('s',S);vid();setHook(k)};d.id='r_'+k;sets[t].appendChild(d)});
 function seg(t,label,key,opts){const d=document.createElement('div');d.className='set';d.style.gridTemplateColumns='110px 1fr';d.innerHTML=`<span>${label}</span><div class="seg"></div>`;const sg2=d.children[1];opts.forEach(([n,v])=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{S[key]=v;store.set('s',S);paint();vid();setHook(key)};b.dataset.v=v;b.dataset.k=key;sg2.appendChild(b)});function paint(){[...sg2.children].forEach(b=>b.classList.toggle('on',+b.dataset.v===S[key]));vid()}paint();sets[t].appendChild(d)}
-seg('g','Difficulty','diff',[['ROOKIE',.7],['VETERAN',1],['NIGHTMARE',1.5]]);seg('g','Map','map',[['RANDOM',-1],['YARD',0],['CANYON',1],['ARCTIC',2],['HIGHLANDS',3],['DOWNTOWN',4],['WAREHOUSE',5],['DOCKS',6],['ROOFTOPS',7],['VOLCANO',8],['BACKROOMS',9],['NEON ARENA',10],['AIRPORT',11],['MESA',12],['ORBITAL RING',13]]);seg('g','Textures','tex',[['ON',1],['OFF',0]]);seg('g','Network','nlo',[['NORMAL',0],['LOW DATA',1]]);sets.g.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">LOW DATA sends updates less often, which helps a lot on slow or unstable wifi. Even on NORMAL the game slows its own sending automatically when your connection backs up.</small>');seg('g','Fullscreen (blocks Ctrl+W)','fs',[['ON',1],['OFF',0]]);seg('g','Raw mouse input','rawm',[['ON',1],['OFF',0]]);sets.g.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Skips the system mouse acceleration, so slow and fast movements feel consistent and tiny movements are not swallowed. Applies the next time the mouse is captured (click the game). Turn it OFF if the camera feels wrong.</small>');seg('v','Fog','fog',[['ON',1],['OFF',0]]);seg('v','Auto resolution','dyn',[['ON',1],['OFF',0]]);seg('v','Low-latency display','lld',[['ON',1],['OFF',0]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Lets the browser show each frame sooner, which cuts input lag. If you see tearing or flicker, turn it OFF and reload the page. Needs a reload to take effect.</small>');seg('v','Performance boost','pb',[['ON',1],['OFF',0]]);seg('v','Map detail','det',[['HIGH',0],['MEDIUM',1],['LOW',2]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Lower detail stops drawing the smallest scenery first, hides the clouds, and uses a coarser terrain (that part applies from your next match).</small>');seg('v','Gun detail','gd',[['HIGH',1],['LOW',0]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">HIGH adds extra detail to the weapon in your hands (serrations, rails, vents, panels, scope turrets). It only affects your own view, and costs a few extra draw calls. LOW keeps the plain models.</small>');seg('v','View distance','vd',[['FAR',0],['MEDIUM',1],['SHORT',2]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">How far you can see on the XL maps. Everything past it is skipped completely, which is the single biggest saving on a slow PC. Needs Fog on.</small>');seg('v','Light interface','lite',[['OFF',0],['ON',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Removes blur, glow and pulsing from the HUD and redraws the minimap less often. Helps on weak CPUs.</small>');seg('v','Light audio','alo',[['OFF',0],['ON',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Simpler sound processing: no reverb, flat stereo placement and fewer sounds at once. Helps on dual-core PCs.</small>');seg('v','Frame cap','fcap',[['OFF',0],['30',30],['45',45],['60',60]]);seg('v','Player models','skin',[['DETAILED',0],['SIMPLE',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">SIMPLE draws other players as plain low-poly figures in their kit colours: a fraction of the cost with a full lobby. Changes straight away.</small>');seg('v','Particles','parts',[['OFF',0],['LOW',.5],['FULL',1]]);seg('v','Time of day','tod',[['AUTO',0],['DAY',1],['NIGHT',2],['SUNSET',3]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Applies from your next match. AUTO is mostly day, with the odd night on XL maps. Night is dark, so you get a flashlight. In multiplayer the room vote decides night; sunset is just your own lighting.</small>');seg('v','Weather','wx',[['CLEAR',0],['RAIN',1],['STORM',2],['SNOW',3],['FOG',4],['DUST',5],['RANDOM',6]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Changes straight away and only you see it, so it never helps or hurts anyone in multiplayer. It thins out by itself with the Particles setting, Map detail and Performance boost. Indoor maps stay clear.</small>');
+seg('g','Difficulty','diff',[['ROOKIE',.7],['VETERAN',1],['NIGHTMARE',1.5]]);seg('g','Map','map',[['RANDOM',-1],['YARD',0],['CANYON',1],['ARCTIC',2],['HIGHLANDS',3],['DOWNTOWN',4],['WAREHOUSE',5],['DOCKS',6],['ROOFTOPS',7],['VOLCANO',8],['BACKROOMS',9],['NEON ARENA',10],['AIRPORT',11],['MESA',12],['ORBITAL RING',13]]);seg('g','Textures','tex',[['ON',1],['OFF',0]]);seg('g','Network','nlo',[['NORMAL',0],['LOW DATA',1]]);sets.g.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">LOW DATA sends updates less often, which helps a lot on slow or unstable wifi. Even on NORMAL the game slows its own sending automatically when your connection backs up.</small>');seg('g','Fullscreen (blocks Ctrl+W)','fs',[['ON',1],['OFF',0]]);seg('g','Raw mouse input','rawm',[['ON',1],['OFF',0]]);sets.g.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Skips the system mouse acceleration, so slow and fast movements feel consistent and tiny movements are not swallowed. Applies the next time the mouse is captured (click the game). Turn it OFF if the camera feels wrong.</small>');seg('v','Fog','fog',[['ON',1],['OFF',0]]);seg('v','Auto resolution','dyn',[['ON',1],['OFF',0]]);seg('v','Low-latency display','lld',[['ON',1],['OFF',0]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Lets the browser show each frame sooner, which cuts input lag. If you see tearing or flicker, turn it OFF and reload the page. Needs a reload to take effect.</small>');seg('v','Cinematic shaders','fx',[['OFF',0],['HIGH',1],['ULTRA',2]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">For PCs with a real graphics card. HIGH adds ambient occlusion (contact shadows in corners and under objects), glow, film colour grading and edge smoothing. ULTRA also adds ray-marched floor reflections and sun light shafts. These are screen-space effects that imitate ray tracing, not true ray tracing, and they cost a lot of speed, so leave it OFF on a laptop or Chromebook. Changes straight away.</small>');seg('v','Performance boost','pb',[['ON',1],['OFF',0]]);seg('v','Map detail','det',[['HIGH',0],['MEDIUM',1],['LOW',2]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Lower detail stops drawing the smallest scenery first, hides the clouds, and uses a coarser terrain (that part applies from your next match).</small>');seg('v','Gun detail','gd',[['HIGH',1],['LOW',0]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">HIGH adds extra detail to the weapon in your hands (serrations, rails, vents, panels, scope turrets). It only affects your own view, and costs a few extra draw calls. LOW keeps the plain models.</small>');seg('v','View distance','vd',[['FAR',0],['MEDIUM',1],['SHORT',2]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">How far you can see on the XL maps. Everything past it is skipped completely, which is the single biggest saving on a slow PC. Needs Fog on.</small>');seg('v','Light interface','lite',[['OFF',0],['ON',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Removes blur, glow and pulsing from the HUD and redraws the minimap less often. Helps on weak CPUs.</small>');seg('v','Light audio','alo',[['OFF',0],['ON',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Simpler sound processing: no reverb, flat stereo placement and fewer sounds at once. Helps on dual-core PCs.</small>');seg('v','Frame cap','fcap',[['OFF',0],['30',30],['45',45],['60',60]]);seg('v','Player models','skin',[['DETAILED',0],['SIMPLE',1]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">SIMPLE draws other players as plain low-poly figures in their kit colours: a fraction of the cost with a full lobby. Changes straight away.</small>');seg('v','Particles','parts',[['OFF',0],['LOW',.5],['FULL',1]]);seg('v','Time of day','tod',[['AUTO',0],['DAY',1],['NIGHT',2],['SUNSET',3]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Applies from your next match. AUTO is mostly day, with the odd night on XL maps. Night is dark, so you get a flashlight. In multiplayer the room vote decides night; sunset is just your own lighting.</small>');seg('v','Weather','wx',[['CLEAR',0],['RAIN',1],['STORM',2],['SNOW',3],['FOG',4],['DUST',5],['RANDOM',6]]);sets.v.lastChild.insertAdjacentHTML('beforeend','<small style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em;line-height:1.4">Changes straight away and only you see it, so it never helps or hurts anyone in multiplayer. It thins out by itself with the Particles setting, Map detail and Performance boost. Indoor maps stay clear.</small>');
 const pre=document.createElement('div');pre.className='set';pre.style.gridTemplateColumns='110px 1fr';pre.innerHTML='<span>Preset</span><div class="seg"><button class="btn" data-p="0">POTATO</button><button class="btn" data-p="1">BALANCED</button><button class="btn" data-p="2">ULTRA</button></div><small id="pq" style="grid-column:2;color:var(--dim);font-size:11px;letter-spacing:.04em"></small>';
 const LOWX=[{vd:2,lite:1,alo:1,skin:1,fcap:0,mus:0,nlo:1,gd:0},{vd:1,lite:0,alo:0,skin:0,fcap:0,nlo:0,gd:1},{vd:0,lite:0,alo:0,skin:0,fcap:0,nlo:0,gd:1},{vd:0,lite:0,alo:0,skin:0,fcap:0,nlo:0,gd:1}];
 const netLow=()=>!!S.nlo;
