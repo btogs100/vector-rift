@@ -150,7 +150,10 @@ body.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importan
 <div class="stats"><div><b id="s1">0</b>BEST SCORE</div><div><b id="s2">0</b>BEST WAVE</div><div><b id="s3">0</b>KILLS</div></div></div></section>
 
 <section class="scr" id="log"><div class="pn" style="width:min(760px,100%);max-height:88vh;overflow:auto"><h2>WHAT'S NEW</h2>
-<div class="le"><h3>ARACHNID REBALANCE<span class="nw">LATEST</span></h3><ul>
+<div class="le"><h3>FASTER MATCHMAKING<span class="nw">LATEST</span></h3><ul>
+<li><b>Joining a room is quicker.</b> The game now registers with the matchmaking server twice at the same moment, once to claim the room and once as a spare. If the room already has a host, the spare connects straight away instead of starting a second round trip, which saves about one server round trip on every join.</li>
+</ul></div>
+<div class="le"><h3>ARACHNID REBALANCE</h3><ul>
 <li><b>Arachnid punches now hit for 65</b> (was 20 in the last build, 100 before that), but health drops from 190 to 130.</li>
 </ul></div>
 <div class="le"><h3>MOVEMENT ANIMATIONS</h3><ul>
@@ -5302,11 +5305,15 @@ const go=()=>{if(fin)return;att++;let done=0,stage=0;const mine=[];
   if(att>=TRY||!RT[w])return bad({code:w});mpMsg('Connecting… retry '+att+' of '+(TRY-1)+(w==='timeout'||w==='nohost'?' · no answer yet':' · matchmaking server not reachable'));tr=setTimeout(go,900*att)};
  const mk=id=>{const q=new Peer(id,PO);mine.push(q);live.push(q);return q};
  ta=setTimeout(()=>fail(stage?'nohost':'timeout'),10000);
- const P1=mk(hid);
- P1.on('open',()=>{if(done||fin)return;done=1;clearTimeout(ta);ok(net(P1,hid,1))});
+ // Both peers register with the matchmaking server at the same time: P1 tries to claim the room id (we host), P2 is a spare with a random id.
+ // If the id is taken, P2 is already registered and connects straight away instead of starting a second round trip. If we end up hosting, P2 is dropped.
+ const P1=mk(hid),P2=mk(undefined);let p2id=null,lost=0,p2bad=null;
+ const toHost=()=>{if(done||fin||!lost||p2id==null)return;const c=P2.connect(hid,{serialization:'json'});if(!c)return fail('nohost');c.on('error',()=>fail('nohost'));c.on('open',()=>{if(done||fin)return;done=1;clearTimeout(ta);ok(net(P2,p2id,0,c))})};
+ P1.on('open',()=>{if(done||fin)return;done=1;clearTimeout(ta);try{P2.destroy()}catch(e){}const i=live.indexOf(P2);if(i>=0)live.splice(i,1);ok(net(P1,hid,1))});
  P1.on('error',e=>{if(done||fin)return;if(e.type!=='unavailable-id')return fail(e.type);
-  stage=1;const P2=mk(undefined);P2.on('error',e2=>{if(done||fin)return;fail(e2.type==='peer-unavailable'?'nohost':e2.type)});
-  P2.on('open',id=>{if(done||fin)return;const c=P2.connect(hid,{serialization:'json'});if(!c)return fail('nohost');c.on('error',()=>fail('nohost'));c.on('open',()=>{if(done||fin)return;done=1;clearTimeout(ta);ok(net(P2,id,0,c))})})})};
+  stage=1;lost=1;if(p2bad)return fail(p2bad==='peer-unavailable'?'nohost':p2bad);toHost()});
+ P2.on('error',e2=>{if(done||fin)return;if(!lost){p2bad=e2.type;return}fail(e2.type==='peer-unavailable'?'nohost':e2.type)});
+ P2.on('open',id=>{if(done||fin)return;p2id=id;toHost()})};
 go()
 })}
 Object.assign(A,{nvote(){if(!MP.room)return;const m=MP.ps.find(p=>p.sameTab);if(m&&m.presence.go){mpMsg('Press UNREADY to change your vote.');return}MP.room.presence({mn:m&&m.presence.mn?0:1}).catch(()=>{})},vote(el){if(!MP.room)return;const m=MP.ps.find(p=>p.sameTab);if(m&&m.presence.go){mpMsg('Press UNREADY to change your vote.');return}MP.room.presence({mv:+el.dataset.v}).catch(()=>{})},mp(){prev='main';go('mp')},mkits(){prev=st==='pause'?'pause':'mp';kd(prof.kit);go('kits')},rc(){H.mc.value=rcode()},mjoin:mpJoin,mleave:mpLeave,ready(){if(!MP.room)return;const m=MP.ps.find(p=>p.sameTab),g=m&&m.presence.go?0:1;MP.room.presence({go:g}).catch(()=>{});H.rb.textContent=g?'UNREADY':'READY'}});
